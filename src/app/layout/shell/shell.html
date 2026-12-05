@@ -1,0 +1,36 @@
+<header class="sticky top-0 z-20 border-b border-black/5 bg-white/70 backdrop-blur-xl">
+  <nav class="mx-auto flex h-12 max-w-5xl items-center gap-6 px-6 text-sm">
+    <a routerLink="/ask" class="font-semibold tracking-tight">Copilot</a>
+
+    <div class="flex items-center gap-5 text-muted">
+      <a routerLink="/ask" routerLinkActive="text-ink" class="transition hover:text-ink">Ask</a>
+      <a routerLink="/requests" routerLinkActive="text-ink" class="transition hover:text-ink"
+        >Requests</a
+      >
+      @if (auth.isSupervisor()) {
+        <a routerLink="/approvals" routerLinkActive="text-ink" class="transition hover:text-ink"
+          >Approvals</a
+        >
+      }
+    </div>
+
+    <div class="ml-auto flex items-center gap-4">
+      @if (auth.user(); as user) {
+        <span class="hidden text-subtle sm:inline">
+          {{ user.username }} · {{ user.role === 'SUPERVISOR' ? 'Supervisor' : 'Employee' }}
+        </span>
+      }
+      <button type="button" class="text-accent hover:underline" (click)="auth.logout()">
+        Sign out
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="mx-auto max-w-5xl px-6 pb-10 pt-4 text-xs text-subtle">
+  Educational simulation with synthetic data. Not connected to any real banking system.
+</footer>

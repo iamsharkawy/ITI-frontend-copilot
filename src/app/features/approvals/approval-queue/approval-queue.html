@@ -1,0 +1,41 @@
+<div class="page">
+  <header class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="headline">Approvals.</h1>
+      <p class="subhead">Requests waiting for your decision.</p>
+    </div>
+    <button type="button" class="btn-secondary" (click)="queue.reload()">Refresh</button>
+  </header>
+
+  <section class="mt-10">
+    @if (queue.error(); as error) {
+      <p class="alert-error" role="alert">{{ errorMessage(error) }}</p>
+    } @else {
+      <ul class="overflow-hidden rounded-3xl bg-white shadow-[0_2px_16px_rgba(0,0,0,0.04)]">
+        @for (request of queue.value(); track request.id) {
+          <li class="border-b border-line/50 last:border-0">
+            <a
+              [routerLink]="['/approvals', request.id]"
+              class="flex items-center gap-4 px-6 py-5 transition hover:bg-canvas/60"
+            >
+              <div class="min-w-0 flex-1">
+                <p class="font-medium">
+                  {{ categoryLabels[request.category] }} · {{ request.customerReference }}
+                </p>
+                <p class="truncate text-sm text-muted">{{ request.description }}</p>
+              </div>
+              <span class="hidden text-sm text-subtle sm:inline">{{
+                request.submittedAt | date: 'MMM d, HH:mm'
+              }}</span>
+              <span class="text-accent">Review ›</span>
+            </a>
+          </li>
+        } @empty {
+          <li class="px-6 py-16 text-center text-muted">
+            {{ queue.isLoading() ? 'Loading…' : 'All caught up. Nothing is waiting for approval.' }}
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

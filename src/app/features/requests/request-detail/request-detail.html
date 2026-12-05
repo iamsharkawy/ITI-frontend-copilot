@@ -1,0 +1,25 @@
+<div class="page max-w-3xl">
+  <a routerLink="/requests" class="link text-sm">‹ Requests</a>
+
+  @if (details.error(); as loadError) {
+    <p class="alert-error mt-6" role="alert">{{ errorMessage(loadError) }}</p>
+  } @else if (details.hasValue()) {
+    <div class="mt-6">
+      <app-request-summary [details]="details.value()" />
+    </div>
+
+    @if (details.value().request.status === 'DRAFT') {
+      <div class="card mt-6 flex flex-wrap items-center justify-between gap-4">
+        <p class="text-muted">This request is a draft. Nothing happens until you send it.</p>
+        <button type="button" class="btn-primary" [disabled]="busy()" (click)="submit()">
+          Send for approval
+        </button>
+      </div>
+    }
+    @if (error(); as message) {
+      <p class="alert-error mt-4" role="alert">{{ message }}</p>
+    }
+  } @else {
+    <p class="mt-6 text-muted">Loading…</p>
+  }
+</div>

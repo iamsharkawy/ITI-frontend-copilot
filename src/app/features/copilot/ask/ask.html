@@ -1,0 +1,100 @@
+<div class="page">
+  <header class="text-center">
+    <p class="eyebrow">Copilot</p>
+    <h1 class="headline">Ask anything about procedures.</h1>
+    <p class="subhead">
+      Every answer cites the approved document it comes from. If the documents don't cover it,
+      Copilot says so.
+    </p>
+  </header>
+
+  <section class="mt-12 space-y-8">
+    @for (exchange of exchanges(); track $index) {
+      <div class="flex justify-end">
+        <p class="max-w-[80%] rounded-3xl bg-accent px-5 py-3 text-white">
+          {{ exchange.question }}
+        </p>
+      </div>
+
+      @if (exchange.response; as response) {
+        <article class="card" data-testid="answer">
+          @if (response.clarificationQuestion) {
+            <p class="eyebrow">Needs a detail</p>
+          } @else if (response.refused) {
+            <p class="text-sm font-semibold text-subtle">Not in the documents</p>
+          }
+          <p
+            class="mt-2 whitespace-pre-line text-lg leading-relaxed"
+            [class.text-muted]="response.refused"
+          >
+            {{ response.answer }}
+          </p>
+
+          @if (response.citations.length) {
+            <div class="mt-6 border-t border-line/60 pt-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-subtle">Sources</p>
+              <ul class="mt-2 space-y-1">
+                @for (citation of response.citations; track $index) {
+                  <li class="text-sm text-muted" data-testid="citation">
+                    <span class="text-subtle">[{{ $index + 1 }}]</span>
+                    {{ formatCitation(citation) }}
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (response.requestDraft; as draft) {
+            <div class="mt-6 rounded-2xl bg-canvas p-5">
+              <p class="font-medium">This looks like it needs a service request.</p>
+              <p class="mt-1 text-sm text-muted">
+                {{ draft.category ? categoryLabels[draft.category] : 'Choose a category' }}
+                @if (draft.missingFields.length) {
+                  · still needs
+                  @for (field of draft.missingFields; track field; let last = $last) {
+                    {{ fieldLabel(field).toLowerCase() }}{{ last ? '' : ', ' }}
+                  }
+                }
+              </p>
+              <button type="button" class="btn-primary mt-4" (click)="createRequest(draft)">
+                Prepare request
+              </button>
+            </div>
+          }
+        </article>
+      } @else if (exchange.error) {
+        <p class="alert-error" role="alert">{{ exchange.error }}</p>
+      } @else {
+        <div class="card animate-pulse text-muted">Looking through the documents…</div>
+      }
+    } @empty {
+      <div class="flex flex-wrap justify-center gap-3">
+        @for (suggestion of suggestions; track suggestion) {
+          <button type="button" class="btn-secondary" (click)="ask(suggestion)">
+            {{ suggestion }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  <form class="sticky bottom-6 mt-12" (submit)="onSubmit($event)">
+    <div
+      class="flex items-end gap-3 rounded-3xl border border-line bg-white/90 p-3 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl"
+    >
+      <label class="sr-only" for="question">Question</label>
+      <textarea
+        id="question"
+        rows="1"
+        class="max-h-40 flex-1 resize-none bg-transparent px-3 py-2 text-base outline-none placeholder:text-subtle"
+        [formControl]="question"
+        placeholder="Ask a question"
+        maxlength="1000"
+        (keydown.enter)="askOnEnter($event)"
+      ></textarea>
+      <button type="submit" class="btn-primary" [disabled]="loading() || question.invalid">
+        Ask
+      </button>
+    </div>
+  </form>
+</div>

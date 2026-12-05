@@ -1,0 +1,12 @@
+/* TypeScript settings for the Jest unit tests. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "isolatedModules": true,
+    "types": ["jest"]
+  },
+  "include": ["setup-jest.ts", "src/**/*.spec.ts", "src/**/*.d.ts"]
+}

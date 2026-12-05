@@ -1,0 +1,96 @@
+<div class="page max-w-2xl">
+  <a routerLink="/requests" class="link text-sm">‹ Requests</a>
+  <h1 class="headline mt-4">New request.</h1>
+  <p class="subhead">
+    @if (fromCopilot()) {
+      Prepared from your Copilot answer. Check it, fill in what's missing, then send it for
+      approval.
+    } @else {
+      A supervisor reviews every request before anything is executed.
+    }
+  </p>
+
+  @if (missingFields().length) {
+    <p class="mt-6 rounded-2xl bg-accent/5 px-4 py-3 text-sm text-accent">
+      Still needed:
+      @for (field of missingFields(); track field; let last = $last) {
+        {{ fieldLabel(field) }}{{ last ? '.' : ', ' }}
+      }
+    </p>
+  }
+
+  <form class="card mt-8 space-y-6" [formGroup]="form" (ngSubmit)="save(true)">
+    <div>
+      <label class="field-label" for="category">Category</label>
+      <select id="category" class="field-input" formControlName="category">
+        <option [ngValue]="null" disabled>Choose a category</option>
+        @for (option of categories; track option.value) {
+          <option [ngValue]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      @if (form.controls.category.touched && form.controls.category.invalid) {
+        <p class="field-error">Choose a category.</p>
+      }
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div>
+        <label class="field-label" for="customerReference">Customer reference</label>
+        <input
+          id="customerReference"
+          class="field-input"
+          formControlName="customerReference"
+          placeholder="CUST-1001"
+        />
+        @if (form.controls.customerReference.touched && form.controls.customerReference.invalid) {
+          <p class="field-error">Letters, digits and hyphens only (max 40).</p>
+        }
+      </div>
+
+      @if (isCard()) {
+        <div>
+          <label class="field-label" for="cardLastFour">Card last four digits</label>
+          <input
+            id="cardLastFour"
+            class="field-input"
+            formControlName="cardLastFour"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="4321"
+          />
+          @if (
+            form.controls.cardLastFour.touched &&
+            (form.controls.cardLastFour.invalid || form.hasError('cardDigitsRequired'))
+          ) {
+            <p class="field-error">Enter exactly 4 digits.</p>
+          }
+        </div>
+      }
+    </div>
+
+    <div>
+      <label class="field-label" for="description">Description</label>
+      <textarea
+        id="description"
+        rows="6"
+        class="field-input"
+        formControlName="description"
+        placeholder="What does the customer need?"
+      ></textarea>
+      @if (form.controls.description.touched && form.controls.description.invalid) {
+        <p class="field-error">A description is required (max 2000 characters).</p>
+      }
+    </div>
+
+    @if (error(); as message) {
+      <p class="alert-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="flex flex-wrap justify-end gap-3 border-t border-line/60 pt-6">
+      <button type="button" class="btn-secondary" [disabled]="saving()" (click)="save(false)">
+        Save as draft
+      </button>
+      <button type="submit" class="btn-primary" [disabled]="saving()">Send for approval</button>
+    </div>
+  </form>
+</div>
